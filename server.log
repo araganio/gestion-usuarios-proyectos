@@ -1,0 +1,20 @@
+◇ injected env (8) from .env
+Conexión exitosa con PostgreSQL (base de datos: bd_proyecto)
+Modelos sincronizados correctamente
+Servidor corriendo en http://localhost:3000
+[0mPOST /api/auth/login [32m200[0m 325.021 ms - 271[0m
+[0mPOST /api/users/create [32m201[0m 90.292 ms - 137[0m
+[0mGET /api/users [32m200[0m 3.264 ms - 392[0m
+[0mGET /api/users?email=ana [32m200[0m 8.005 ms - 124[0m
+[0mGET /api/users/rol/2 [32m200[0m 2.302 ms - 653[0m
+[0mGET /api/users?email=usuario.postman [32m200[0m 2.749 ms - 139[0m
+[0mPUT /api/users/update/9 [32m200[0m 7.856 ms - 133[0m
+[0mDELETE /api/users/delete/9 [32m204[0m 7.306 ms - -[0m
+[0mPOST /api/projects/create [32m201[0m 8.277 ms - 222[0m
+[0mGET /api/projects [32m200[0m 4.046 ms - 942[0m
+[0mGET /api/projects/todos [32m200[0m 2.835 ms - 1338[0m
+[0mPOST /api/projects/5/usuarios [32m201[0m 6.714 ms - 278[0m
+[0mPUT /api/projects/update/5 [32m200[0m 3.774 ms - 272[0m
+[0mDELETE /api/projects/delete/5 [32m204[0m 2.041 ms - -[0m
+[0mGET /api/usuarios [32m200[0m 1.961 ms - 254[0m
+[0mGET /api/proyectos [32m200[0m 2.766 ms - 719[0m

@@ -33,6 +33,13 @@ npm start     # modo normal
 
 El servidor queda en `http://localhost:3000`.
 
+## Postman
+Importar `postman/Backend-Proyecto.postman_collection.json` (Postman → Import).
+Ejecutar primero **01 - Login ADMIN**: guarda el token solo en la variable `{{token}}`.
+
+Las rutas responden en inglés (`/api/users/create`, `/api/projects/update/:id`…)
+igual que en clase, y también en español (`/api/usuarios`, `/api/proyectos`).
+
 ## Endpoints
 
 | Método | Ruta                       | Descripción                          | Requiere             |

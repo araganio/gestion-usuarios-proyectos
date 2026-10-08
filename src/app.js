@@ -24,8 +24,14 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+
+// Las rutas de usuarios y proyectos responden en español y en inglés,
+// para que sirvan con cualquiera de los dos nombres.
 app.use('/api/usuarios', userRoutes);
+app.use('/api/users', userRoutes);
+
 app.use('/api/proyectos', projectRoutes);
+app.use('/api/projects', projectRoutes);
 
 // --- Manejo de errores (siempre al final, después de las rutas) ---
 app.use(notFound);      // 404: ninguna ruta coincidió
