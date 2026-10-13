@@ -78,8 +78,8 @@ const updateUser = async (req, res, next) => {
     if (error.message.includes('no te pertenece')) {
       return res.status(403).json({ message: error.message });
     }
-    if (error.name === 'SequelizeUniqueConstraintError') {
-      return res.status(400).json({ message: 'El email ya está registrado' });
+    if (error.message.includes('ya está en uso')) {
+      return res.status(400).json({ message: 'El email ya está en uso' });
     }
     next(error);
   }

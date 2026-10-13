@@ -85,7 +85,8 @@ El token dura 1 hora. Los permisos viajan dentro del token como ids de la tabla
 `roles_permisos`: el Administrador tiene los cuatro, el Usuario solo visualizar.
 Los ids están en `src/utils/constants.js` para no escribirlos sueltos en el código.
 
-Respuestas: `401` si falta el token o es inválido, `403` si el rol no tiene ese permiso.
+Respuestas: `401` si no se envía token; `403` si el token no es válido o expiró,
+o si el rol no tiene el permiso. `/api/projects/todos` solo lo pueden usar administradores (`checkRole`).
 La contraseña se guarda hasheada (bcrypt) y nunca se devuelve en las respuestas.
 
 ## Modelo de datos

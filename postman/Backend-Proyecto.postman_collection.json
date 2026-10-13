@@ -661,7 +661,7 @@
           "response": []
         },
         {
-          "name": "02 - Token invalido (401)",
+          "name": "02 - Token invalido (403)",
           "request": {
             "method": "GET",
             "header": [

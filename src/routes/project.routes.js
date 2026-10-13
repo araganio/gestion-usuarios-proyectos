@@ -1,13 +1,13 @@
 // Rutas de proyectos.
 const { Router } = require('express');
 const controller = require('../controllers/project.controller');
-const { auth, requierePermiso } = require('../middlewares/auth.middleware');
-const { PERMISOS } = require('../utils/constants');
+const { auth, checkRole, requierePermiso } = require('../middlewares/auth.middleware');
+const { ROLES, PERMISOS } = require('../utils/constants');
 
 const router = Router();
 
 // --- Consultas ---
-router.get('/todos', auth, requierePermiso(PERMISOS.VISUALIZAR), controller.getAllProjects);
+router.get('/todos', auth, checkRole([ROLES.ADMIN]), controller.getAllProjects); // solo administradores
 router.get('/', auth, requierePermiso(PERMISOS.VISUALIZAR), controller.getProjects);
 router.get('/:id', auth, requierePermiso(PERMISOS.VISUALIZAR), controller.getProject);
 

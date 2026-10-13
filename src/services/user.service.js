@@ -45,22 +45,38 @@ exports.createUser = async (nombre, email, password, rol_id, administrador_id) =
 };
 
 exports.updateUser = async (id, nombre, email, rol_id, administrador_id, admin_from_token) => {
-  const user = await Usuario.findByPk(id);
-  if (!user) return null;
+  try {
+    const user = await Usuario.findByPk(id);
 
-  // Solo el administrador dueño puede modificarlo
-  if (user.administrador_id !== admin_from_token) {
-    throw new Error('No puedes modificar un usuario que no te pertenece');
+    // 1. Primero verificar que el usuario exista. Si no existe, findByPk devuelve
+    //    null y leer user.administrador_id provocaría un error.
+    if (!user) return null;
+
+    // 2. Solo el administrador dueño puede modificarlo
+    if (user.administrador_id !== admin_from_token) {
+      throw new Error('No puedes modificar un usuario que no te pertenece');
+    }
+
+    // 3. Si cambia el email, verificar que no lo tenga otro usuario
+    if (email && email !== user.email) {
+      const emailExists = await Usuario.findOne({ where: { email } });
+      if (emailExists) {
+        throw new Error('El email ya está en uso');
+      }
+    }
+
+    // 4. Todo bien: actualizar
+    await user.update({
+      nombre: nombre ?? user.nombre,
+      email: email ?? user.email,
+      rol_id: rol_id ?? user.rol_id,
+      administrador_id: administrador_id ?? user.administrador_id,
+    });
+
+    return Usuario.findByPk(id, { include: incluirRol });
+  } catch (err) {
+    throw new Error(`Error al actualizar el usuario: ${err.message}`);
   }
-
-  await user.update({
-    nombre: nombre ?? user.nombre,
-    email: email ?? user.email,
-    rol_id: rol_id ?? user.rol_id,
-    administrador_id: administrador_id ?? user.administrador_id,
-  });
-
-  return Usuario.findByPk(id, { include: incluirRol });
 };
 
 exports.getAllUsersByAdministradorId = async (administrador_id, email) => {
