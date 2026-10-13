@@ -1,16 +1,64 @@
 {
   "info": {
     "name": "Backend Proyecto - Juan Felipe Londoño",
-    "description": "API REST de la plataforma de gestión de usuarios y proyectos.\n\nPASOS:\n1. Ejecutar '01 - Login ADMIN' primero: guarda el token automáticamente.\n2. Las demás peticiones usan ese token.\n\nUsuarios de prueba:\n- juan@ejemplo.com / admin123 (Administrador)\n- carolina@ejemplo.com / carol123 (Administrador)\n- ana@ejemplo.com / ana123 (Usuario)",
+    "description": "API REST de la plataforma de gestión de usuarios y proyectos.\n\n1. Levantar el backend con `npm run dev`.\n2. Ejecutar '01 - Login ADMIN' y '02 - Login USUARIO': guardan adminToken y userToken.\n3. Las demás peticiones usan esos tokens desde la pestaña Authorization.\n\nLos valores de prueba están en la pestaña Variables de la colección.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3000"
+      "value": "http://localhost:3000/api"
     },
     {
-      "key": "token",
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": "juan@ejemplo.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "admin123"
+    },
+    {
+      "key": "userEmail",
+      "value": "ana@ejemplo.com"
+    },
+    {
+      "key": "userPassword",
+      "value": "ana123"
+    },
+    {
+      "key": "email",
+      "value": "ana"
+    },
+    {
+      "key": "userId",
+      "value": "3"
+    },
+    {
+      "key": "projectId",
+      "value": "1"
+    },
+    {
+      "key": "rolId",
+      "value": "2"
+    },
+    {
+      "key": "tokenInvalido",
+      "value": "abc.def.ghi"
+    },
+    {
+      "key": "nuevoUserId",
+      "value": ""
+    },
+    {
+      "key": "nuevoProjectId",
       "value": ""
     }
   ],
@@ -25,25 +73,26 @@
             "header": [
               {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
+              "raw": "{{baseUrl}}/auth/login",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "auth",
                 "login"
               ]
             },
-            "description": "Inicia sesión como administrador. Guarda el token en la variable {{token}}.",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"juan@ejemplo.com\",\n  \"password\": \"admin123\"\n}",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -58,11 +107,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Guarda el token devuelto en la variable de la colección",
-                  "const data = pm.response.json();",
-                  "if (data.token) {",
-                  "    pm.collectionVariables.set('token', data.token);",
-                  "    console.log('Token guardado');",
+                  "// Toma el token de la respuesta y lo guarda en la variable de la colección",
+                  "const respuesta = pm.response.json();",
+                  "if (respuesta.token) {",
+                  "    pm.collectionVariables.set('adminToken', respuesta.token);",
+                  "    console.log('Token guardado en adminToken');",
+                  "} else {",
+                  "    console.log('No se encontró el token en la respuesta');",
                   "}"
                 ]
               }
@@ -76,25 +127,26 @@
             "header": [
               {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
+              "raw": "{{baseUrl}}/auth/login",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "auth",
                 "login"
               ]
             },
-            "description": "Inicia sesión como usuario regular (solo permiso de visualizar).",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"ana@ejemplo.com\",\n  \"password\": \"ana123\"\n}",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -109,11 +161,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Guarda el token devuelto en la variable de la colección",
-                  "const data = pm.response.json();",
-                  "if (data.token) {",
-                  "    pm.collectionVariables.set('token', data.token);",
-                  "    console.log('Token guardado');",
+                  "// Toma el token de la respuesta y lo guarda en la variable de la colección",
+                  "const respuesta = pm.response.json();",
+                  "if (respuesta.token) {",
+                  "    pm.collectionVariables.set('userToken', respuesta.token);",
+                  "    console.log('Token guardado en userToken');",
+                  "} else {",
+                  "    console.log('No se encontró el token en la respuesta');",
                   "}"
                 ]
               }
@@ -127,25 +181,26 @@
             "header": [
               {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
+              "raw": "{{baseUrl}}/auth/login",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "auth",
                 "login"
               ]
             },
             "description": "",
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"juan@ejemplo.com\",\n  \"password\": \"incorrecta\"\n}",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"incorrecta\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -166,28 +221,31 @@
             "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              },
-              {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/users/create",
+              "raw": "{{baseUrl}}/users/create",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users",
                 "create"
               ]
             },
             "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"Usuario Postman\",\n  \"email\": \"usuario.postman@gmail.com\",\n  \"password\": \"123456\",\n  \"rol_id\": 2,\n  \"administrador_id\": 1\n}",
@@ -198,30 +256,49 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guarda el id del registro creado en la variable nuevoUserId",
+                  "const respuesta = pm.response.json();",
+                  "if (respuesta.id) {",
+                  "    pm.collectionVariables.set('nuevoUserId', respuesta.id);",
+                  "    console.log('Usuario creado con id ' + respuesta.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "02 - Obtener usuarios",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/users",
+              "raw": "{{baseUrl}}/users",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users"
               ]
             },
-            "description": "Devuelve los usuarios del administrador del token."
+            "description": "Usuarios del administrador del token. No lleva body.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -229,30 +306,33 @@
           "name": "03 - Obtener usuarios por email",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/users?email=ana",
+              "raw": "{{baseUrl}}/users?email={{email}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users"
               ],
               "query": [
                 {
                   "key": "email",
-                  "value": "ana"
+                  "value": "{{email}}"
                 }
               ]
             },
-            "description": "Filtro parcial por email."
+            "description": "El email viaja como query param en la URL.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -260,26 +340,29 @@
           "name": "04 - Obtener usuarios por rol",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/users/rol/2",
+              "raw": "{{baseUrl}}/users/rol/{{rolId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users",
                 "rol",
-                "2"
+                "{{rolId}}"
               ]
             },
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -287,25 +370,28 @@
           "name": "05 - Obtener usuario por id",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/users/3",
+              "raw": "{{baseUrl}}/users/{{userId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users",
-                "3"
+                "{{userId}}"
               ]
             },
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -315,32 +401,35 @@
             "method": "PUT",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              },
-              {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/users/update/3",
+              "raw": "{{baseUrl}}/users/update/{{userId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users",
                 "update",
-                "3"
+                "{{userId}}"
               ]
             },
-            "description": "",
+            "description": "El id viaja en la URL (req.params.id) y los datos en el body (req.body).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Ana Gómez Actualizada\"\n}",
+              "raw": "{\n  \"nombre\": \"Ana Gómez\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -354,26 +443,29 @@
           "name": "07 - Eliminar usuario",
           "request": {
             "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/users/delete/7",
+              "raw": "{{baseUrl}}/users/delete/{{nuevoUserId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users",
                 "delete",
-                "7"
+                "{{nuevoUserId}}"
               ]
             },
-            "description": ""
+            "description": "Elimina el usuario creado en '01 - Crear usuario'. No lleva body.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         }
@@ -388,28 +480,31 @@
             "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              },
-              {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/projects/create",
+              "raw": "{{baseUrl}}/projects/create",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "projects",
                 "create"
               ]
             },
             "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"Proyecto desde Postman\",\n  \"descripcion\": \"Creado para probar la API\"\n}",
@@ -420,117 +515,173 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guarda el id del registro creado en la variable nuevoProjectId",
+                  "const respuesta = pm.response.json();",
+                  "if (respuesta.id) {",
+                  "    pm.collectionVariables.set('nuevoProjectId', respuesta.id);",
+                  "    console.log('Proyecto creado con id ' + respuesta.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "02 - Obtener mis proyectos",
+          "name": "02 - Obtener mis proyectos (admin)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/projects",
+              "raw": "{{baseUrl}}/projects",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "projects"
               ]
             },
-            "description": "Si es administrador devuelve los que administra; si es usuario, en los que participa."
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
         {
-          "name": "03 - Obtener todos los proyectos",
+          "name": "03 - Obtener mis proyectos (usuario)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/projects/todos",
+              "raw": "{{baseUrl}}/projects",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
+                "projects"
+              ]
+            },
+            "description": "Con el token del usuario devuelve los proyectos en los que participa.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Obtener todos los proyectos (solo admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/todos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
                 "projects",
                 "todos"
               ]
             },
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
         {
-          "name": "04 - Obtener proyecto por id",
+          "name": "05 - Obtener proyecto por id",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/projects/1",
+              "raw": "{{baseUrl}}/projects/{{projectId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "projects",
-                "1"
+                "{{projectId}}"
               ]
             },
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
         {
-          "name": "05 - Actualizar proyecto",
+          "name": "06 - Actualizar proyecto",
           "request": {
             "method": "PUT",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              },
-              {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/projects/update/1",
+              "raw": "{{baseUrl}}/projects/update/{{projectId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "projects",
                 "update",
-                "1"
+                "{{projectId}}"
               ]
             },
             "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"ReserVibe Actualizado\",\n  \"descripcion\": \"Nueva descripción\"\n}",
+              "raw": "{\n  \"descripcion\": \"Aplicación para reservar mesas en restaurantes\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -541,34 +692,37 @@
           "response": []
         },
         {
-          "name": "06 - Asignar usuarios al proyecto",
+          "name": "07 - Asignar usuarios al proyecto",
           "request": {
             "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              },
-              {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/projects/1/usuarios",
+              "raw": "{{baseUrl}}/projects/{{projectId}}/usuarios",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "projects",
-                "1",
+                "{{projectId}}",
                 "usuarios"
               ]
             },
             "description": "Asigna varios usuarios de una sola vez.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"usuarios_ids\": [\n    3,\n    4\n  ]\n}",
@@ -582,57 +736,63 @@
           "response": []
         },
         {
-          "name": "07 - Quitar usuario del proyecto",
+          "name": "08 - Quitar usuario del proyecto",
           "request": {
             "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/projects/1/usuarios/4",
+              "raw": "{{baseUrl}}/projects/{{projectId}}/usuarios/4",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "projects",
-                "1",
+                "{{projectId}}",
                 "usuarios",
                 "4"
               ]
             },
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
         {
-          "name": "08 - Eliminar proyecto",
+          "name": "09 - Eliminar proyecto",
           "request": {
             "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/projects/delete/4",
+              "raw": "{{baseUrl}}/projects/delete/{{nuevoProjectId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "projects",
                 "delete",
-                "4"
+                "{{nuevoProjectId}}"
               ]
             },
-            "description": ""
+            "description": "Elimina el proyecto creado en '01 - Crear proyecto'.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         }
@@ -647,16 +807,18 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/users",
+              "raw": "{{baseUrl}}/users",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users"
               ]
             },
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "response": []
         },
@@ -664,58 +826,92 @@
           "name": "02 - Token invalido (403)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer token.falso.123",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/users",
+              "raw": "{{baseUrl}}/users",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users"
               ]
             },
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenInvalido}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
         {
-          "name": "03 - Usuario sin permiso de crear (403)",
+          "name": "03 - Usuario regular lista usuarios (403)",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/users/create",
+              "raw": "{{baseUrl}}/users",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
-                "users",
+                "users"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Usuario regular crea proyecto (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
                 "create"
               ]
             },
-            "description": "Ejecutar primero '02 - Login USUARIO'. Ana solo tiene permiso de visualizar.",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"X\",\n  \"email\": \"x@x.com\",\n  \"password\": \"123456\",\n  \"rol_id\": 2\n}",
+              "raw": "{\n  \"nombre\": \"X\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -726,36 +922,39 @@
           "response": []
         },
         {
-          "name": "04 - Email duplicado (400)",
+          "name": "05 - Email duplicado (400)",
           "request": {
             "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              },
-              {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/users/create",
+              "raw": "{{baseUrl}}/users/create",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users",
                 "create"
               ]
             },
             "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Repetido\",\n  \"email\": \"juan@ejemplo.com\",\n  \"password\": \"123456\",\n  \"rol_id\": 2\n}",
+              "raw": "{\n  \"nombre\": \"Repetido\",\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"123456\",\n  \"rol_id\": 2\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -766,33 +965,36 @@
           "response": []
         },
         {
-          "name": "05 - Campos faltantes (400)",
+          "name": "06 - Campos faltantes (400)",
           "request": {
             "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              },
-              {
                 "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/users/create",
+              "raw": "{{baseUrl}}/users/create",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "api",
                 "users",
                 "create"
               ]
             },
             "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"Solo nombre\"\n}",

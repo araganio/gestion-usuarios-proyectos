@@ -35,7 +35,14 @@ El servidor queda en `http://localhost:3000`.
 
 ## Postman
 Importar `postman/Backend-Proyecto.postman_collection.json` (Postman → Import).
-Ejecutar primero **01 - Login ADMIN**: guarda el token solo en la variable `{{token}}`.
+
+- Variables de la colección: `baseUrl` (`http://localhost:3000/api`), `adminToken`, `userToken`,
+  `adminEmail`, `adminPassword`, `userId`, `projectId`, `rolId`.
+- Ejecutar primero **01 - Login ADMIN** y **02 - Login USUARIO**: guardan `adminToken` y `userToken`.
+- Las peticiones protegidas usan la pestaña **Authorization → Bearer Token**.
+- "Eliminar usuario" y "Eliminar proyecto" borran solo lo que crearon los pasos "Crear".
+
+También se puede correr completa desde la terminal: `npx newman run postman/Backend-Proyecto.postman_collection.json`
 
 Las rutas responden en inglés (`/api/users/create`, `/api/projects/update/:id`…)
 igual que en clase, y también en español (`/api/usuarios`, `/api/proyectos`).
