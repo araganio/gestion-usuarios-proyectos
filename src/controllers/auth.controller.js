@@ -11,7 +11,7 @@ const login = async (req, res, next) => {
     }
 
     const token = await AuthService.loginUser(email, password);
-    res.status(200).json({ token });
+    res.status(200).json({ message: 'Inicio de sesión exitoso', token });
   } catch (error) {
     // 401 Unauthorized: credenciales incorrectas.
     // Se responde el mismo mensaje en ambos casos para no revelar

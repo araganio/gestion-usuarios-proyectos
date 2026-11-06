@@ -79,7 +79,7 @@ no del body, para que nadie pueda suplantarlo. Si intenta tocar un usuario ajeno
 POST http://localhost:3000/api/auth/login
 Body (raw, JSON): { "email": "juan@ejemplo.com", "password": "admin123" }
 ```
-Devuelve `{ "token": "..." }`. Los datos del usuario (id, nombre, email, rol_id
+Devuelve `{ "message": "Inicio de sesión exitoso", "token": "..." }`. Los datos del usuario (id, nombre, email, rol_id
 y permisos) viajan dentro del token: el frontend puede decodificarlo para leerlos.
 
 2. En las rutas protegidas, enviar el token en la cabecera:
