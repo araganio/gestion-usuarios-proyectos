@@ -107,6 +107,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve un token', () => {",
+                  "    pm.expect(pm.response.json().token).to.be.a('string');",
+                  "});",
+                  "",
                   "// Toma el token de la respuesta y lo guarda en la variable de la colección",
                   "const respuesta = pm.response.json();",
                   "if (respuesta.token) {",
@@ -161,6 +166,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve un token', () => {",
+                  "    pm.expect(pm.response.json().token).to.be.a('string');",
+                  "});",
+                  "",
                   "// Toma el token de la respuesta y lo guarda en la variable de la colección",
                   "const respuesta = pm.response.json();",
                   "if (respuesta.token) {",
@@ -208,7 +218,21 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('No entrega token', () => {",
+                  "    pm.expect(pm.response.json().token).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -263,6 +287,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Guarda el usuario con id', () => {",
+                  "    pm.expect(pm.response.json().id).to.be.a('number');",
+                  "});",
+                  "pm.test('No expone la contraseña', () => {",
+                  "    pm.expect(pm.response.text()).to.not.include('password');",
+                  "});",
+                  "",
                   "// Guarda el id del registro creado en la variable nuevoUserId",
                   "const respuesta = pm.response.json();",
                   "if (respuesta.id) {",
@@ -300,7 +332,27 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve una lista', () => {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});",
+                  "pm.test('Solo trae usuarios de este administrador', () => {",
+                  "    pm.response.json().forEach(u => pm.expect(u.administrador_id).to.eql(1));",
+                  "});",
+                  "pm.test('No expone la contraseña', () => {",
+                  "    pm.expect(pm.response.text()).to.not.include('password');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "03 - Obtener usuarios por email",
@@ -334,7 +386,23 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Filtra por email', () => {",
+                  "    const usuarios = pm.response.json();",
+                  "    pm.expect(usuarios).to.have.lengthOf.at.least(1);",
+                  "    usuarios.forEach(u => pm.expect(u.email).to.include(pm.collectionVariables.get('email')));",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "04 - Obtener usuarios por rol",
@@ -364,7 +432,22 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Todos tienen el rol pedido', () => {",
+                  "    const rol = Number(pm.collectionVariables.get('rolId'));",
+                  "    pm.response.json().forEach(u => pm.expect(u.rol_id).to.eql(rol));",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "05 - Obtener usuario por id",
@@ -393,7 +476,27 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trae el usuario pedido', () => {",
+                  "    pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('userId')));",
+                  "});",
+                  "pm.test('Incluye su rol (relación con la tabla roles)', () => {",
+                  "    pm.expect(pm.response.json().rol.nombre).to.be.a('string');",
+                  "});",
+                  "pm.test('No expone la contraseña', () => {",
+                  "    pm.expect(pm.response.text()).to.not.include('password');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "06 - Actualizar usuario",
@@ -406,14 +509,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/users/update/{{userId}}",
+              "raw": "{{baseUrl}}/users/update/{{nuevoUserId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "users",
                 "update",
-                "{{userId}}"
+                "{{nuevoUserId}}"
               ]
             },
             "description": "El id viaja en la URL (req.params.id) y los datos en el body (req.body).",
@@ -429,7 +532,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Ana Gómez\"\n}",
+              "raw": "{\n  \"nombre\": \"Usuario Postman Editado\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -437,7 +540,21 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El nombre quedó actualizado', () => {",
+                  "    pm.expect(pm.response.json().nombre).to.eql('Usuario Postman Editado');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "07 - Eliminar usuario",
@@ -467,7 +584,61 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 - Comprobar que el usuario ya no existe (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{nuevoUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{nuevoUserId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Explica el error', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -522,6 +693,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Guarda el proyecto con id', () => {",
+                  "    pm.expect(pm.response.json().id).to.be.a('number');",
+                  "});",
+                  "",
                   "// Guarda el id del registro creado en la variable nuevoProjectId",
                   "const respuesta = pm.response.json();",
                   "if (respuesta.id) {",
@@ -559,7 +735,24 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve una lista', () => {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});",
+                  "pm.test('Solo trae proyectos que administra', () => {",
+                  "    pm.response.json().forEach(p => pm.expect(p.administrador_id).to.eql(1));",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "03 - Obtener mis proyectos (usuario)",
@@ -587,7 +780,21 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve una lista', () => {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "04 - Obtener todos los proyectos (solo admin)",
@@ -616,7 +823,21 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve una lista', () => {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "05 - Obtener proyecto por id",
@@ -645,7 +866,21 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Incluye a sus participantes (relación muchos a muchos)', () => {",
+                  "    pm.expect(pm.response.json().usuarios).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "06 - Actualizar proyecto",
@@ -658,14 +893,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/projects/update/{{projectId}}",
+              "raw": "{{baseUrl}}/projects/update/{{nuevoProjectId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "projects",
                 "update",
-                "{{projectId}}"
+                "{{nuevoProjectId}}"
               ]
             },
             "description": "",
@@ -681,7 +916,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"descripcion\": \"Aplicación para reservar mesas en restaurantes\"\n}",
+              "raw": "{\n  \"descripcion\": \"Descripción actualizada desde Postman\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -689,7 +924,21 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('La descripción quedó actualizada', () => {",
+                  "    pm.expect(pm.response.json().descripcion).to.eql('Descripción actualizada desde Postman');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "07 - Asignar usuarios al proyecto",
@@ -702,13 +951,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/projects/{{projectId}}/usuarios",
+              "raw": "{{baseUrl}}/projects/{{nuevoProjectId}}/usuarios",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "projects",
-                "{{projectId}}",
+                "{{nuevoProjectId}}",
                 "usuarios"
               ]
             },
@@ -733,7 +982,18 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "08 - Quitar usuario del proyecto",
@@ -741,13 +1001,13 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/projects/{{projectId}}/usuarios/5",
+              "raw": "{{baseUrl}}/projects/{{nuevoProjectId}}/usuarios/5",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "projects",
-                "{{projectId}}",
+                "{{nuevoProjectId}}",
                 "usuarios",
                 "5"
               ]
@@ -764,7 +1024,18 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "09 - Eliminar proyecto",
@@ -794,7 +1065,61 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 - Comprobar que el proyecto ya no existe (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{nuevoProjectId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projects",
+                "{{nuevoProjectId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Explica el error', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -820,7 +1145,21 @@
               "type": "noauth"
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Explica el error', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "02 - Token invalido (403)",
@@ -848,7 +1187,21 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Explica el error', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "03 - Usuario regular lista usuarios (403)",
@@ -876,7 +1229,21 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Explica el error', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "04 - Usuario regular crea proyecto (403)",
@@ -919,7 +1286,21 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Explica el error', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "05 - Email duplicado (400)",
@@ -962,7 +1343,21 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Explica el error', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "06 - Campos faltantes (400)",
@@ -1005,7 +1400,79 @@
               }
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Explica el error', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 - Admin edita usuario de otro administrador (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/update/5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "update",
+                "5"
+              ]
+            },
+            "description": "El id viaja en la URL (req.params.id) y los datos en el body (req.body).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"No debe cambiar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Explica el error', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

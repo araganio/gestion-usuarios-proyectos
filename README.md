@@ -40,7 +40,8 @@ Importar `postman/Backend-Proyecto.postman_collection.json` (Postman → Import)
   `adminEmail`, `adminPassword`, `userId`, `projectId`, `rolId`.
 - Ejecutar primero **01 - Login ADMIN** y **02 - Login USUARIO**: guardan `adminToken` y `userToken`.
 - Las peticiones protegidas usan la pestaña **Authorization → Bearer Token**.
-- "Eliminar usuario" y "Eliminar proyecto" borran solo lo que crearon los pasos "Crear".
+- Actualizar, asignar, quitar y eliminar trabajan sobre los registros que crearon los pasos "Crear", así que los datos de prueba no cambian.
+- Cada petición trae pruebas (pestaña **Scripts → Post-response**): 28 peticiones y 58 comprobaciones. Para verlas todas: clic derecho en la colección → **Run**.
 
 También se puede correr completa desde la terminal: `npx newman run postman/Backend-Proyecto.postman_collection.json`
 
@@ -69,7 +70,7 @@ igual que en clase, y también en español (`/api/usuarios`, `/api/proyectos`).
 | POST   | `/api/proyectos/:id/usuarios` | Asigna **varios** usuarios: `{"usuarios_ids":[3,4]}` | token + `crear` |
 | DELETE | `/api/proyectos/:id/usuarios/:usuario_id` | Quita un participante | token + `eliminar`   |
 
-**Regla de pertenencia:** un administrador solo ve, modifica y elimina los usuarios
+**Regla de pertenencia:** un administrador solo lista, modifica y elimina los usuarios
 cuyo `administrador_id` es el suyo. Ese id se toma del token (`admin_from_token`),
 no del body, para que nadie pueda suplantarlo. Si intenta tocar un usuario ajeno: `403`.
 
