@@ -19,20 +19,20 @@ export const ROUTES: RouteInfo[] = [
     path: '/page/projects',
     title: 'Gestión de proyectos',
     iconType: 'material-icons-outlined',
-    icon: 'assessment',
+    icon: 'work_outline',
     class: '',
     groupTitle: false,
     badge: '',
     badgeClass: '',
     submenu: [],
     rolAuthority: [ROLES.ADMIN],
-    active: false
+    active: true
   },  
   {
     path: '/page/users',
     title: 'Gestión de usuarios',
     iconType: 'material-icons-outlined',
-    icon: 'assessment',
+    icon: 'people_outline',
     class: '',
     groupTitle: false,
     badge: '',
@@ -45,13 +45,13 @@ export const ROUTES: RouteInfo[] = [
     path: '/page/projects',
     title: 'Mis proyectos',
     iconType: 'material-icons-outlined',
-    icon: 'assessment',
+    icon: 'folder_shared',
     class: '',
     groupTitle: false,
     badge: '',
     badgeClass: '',
     submenu: [],
     rolAuthority: [ROLES.USER],
-    active: false
+    active: true
   },  
 ];
