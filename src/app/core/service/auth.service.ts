@@ -86,7 +86,9 @@ export class AuthService {
   }
 
   logout() {
+    // Se borran los dos: el guard revisa accessToken para saber si hay sesión
     sessionStorage.removeItem('token');
+    sessionStorage.removeItem('accessToken');
     this.router.navigate(['/authentication/signin'], {
       queryParams: {},
     });
