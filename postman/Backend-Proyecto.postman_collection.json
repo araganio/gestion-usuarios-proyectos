@@ -289,7 +289,7 @@
                 "exec": [
                   "pm.test('Responde 201', () => pm.response.to.have.status(201));",
                   "pm.test('Guarda el usuario con id', () => {",
-                  "    pm.expect(pm.response.json().id).to.be.a('number');",
+                  "    pm.expect(pm.response.json().user.id).to.be.a('number');",
                   "});",
                   "pm.test('No expone la contraseña', () => {",
                   "    pm.expect(pm.response.text()).to.not.include('password');",
@@ -297,9 +297,9 @@
                   "",
                   "// Guarda el id del registro creado en la variable nuevoUserId",
                   "const respuesta = pm.response.json();",
-                  "if (respuesta.id) {",
-                  "    pm.collectionVariables.set('nuevoUserId', respuesta.id);",
-                  "    console.log('Usuario creado con id ' + respuesta.id);",
+                  "if (respuesta.user.id) {",
+                  "    pm.collectionVariables.set('nuevoUserId', respuesta.user.id);",
+                  "    console.log('Usuario creado con id ' + respuesta.user.id);",
                   "}"
                 ]
               }
@@ -341,10 +341,10 @@
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('Devuelve una lista', () => {",
-                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "    pm.expect(pm.response.json().users).to.be.an('array');",
                   "});",
                   "pm.test('Solo trae usuarios de este administrador', () => {",
-                  "    pm.response.json().forEach(u => pm.expect(u.administrador_id).to.eql(1));",
+                  "    pm.response.json().users.forEach(u => pm.expect(u.administrador_id).to.eql(1));",
                   "});",
                   "pm.test('No expone la contraseña', () => {",
                   "    pm.expect(pm.response.text()).to.not.include('password');",
@@ -395,7 +395,7 @@
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('Filtra por email', () => {",
-                  "    const usuarios = pm.response.json();",
+                  "    const usuarios = pm.response.json().users;",
                   "    pm.expect(usuarios).to.have.lengthOf.at.least(1);",
                   "    usuarios.forEach(u => pm.expect(u.email).to.include(pm.collectionVariables.get('email')));",
                   "});"
@@ -442,7 +442,7 @@
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('Todos tienen el rol pedido', () => {",
                   "    const rol = Number(pm.collectionVariables.get('rolId'));",
-                  "    pm.response.json().forEach(u => pm.expect(u.rol_id).to.eql(rol));",
+                  "    pm.response.json().users.forEach(u => pm.expect(u.rol_id).to.eql(rol));",
                   "});"
                 ]
               }
@@ -485,10 +485,10 @@
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('Trae el usuario pedido', () => {",
-                  "    pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('userId')));",
+                  "    pm.expect(pm.response.json().user.id).to.eql(Number(pm.collectionVariables.get('userId')));",
                   "});",
                   "pm.test('Incluye su rol (relación con la tabla roles)', () => {",
-                  "    pm.expect(pm.response.json().rol.nombre).to.be.a('string');",
+                  "    pm.expect(pm.response.json().user.rol.nombre).to.be.a('string');",
                   "});",
                   "pm.test('No expone la contraseña', () => {",
                   "    pm.expect(pm.response.text()).to.not.include('password');",
@@ -549,7 +549,7 @@
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('El nombre quedó actualizado', () => {",
-                  "    pm.expect(pm.response.json().nombre).to.eql('Usuario Postman Editado');",
+                  "    pm.expect(pm.response.json().user.nombre).to.eql('Usuario Postman Editado');",
                   "});"
                 ]
               }
@@ -591,7 +591,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Confirma con un mensaje', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
                 ]
               }
             }
@@ -695,14 +698,14 @@
                 "exec": [
                   "pm.test('Responde 201', () => pm.response.to.have.status(201));",
                   "pm.test('Guarda el proyecto con id', () => {",
-                  "    pm.expect(pm.response.json().id).to.be.a('number');",
+                  "    pm.expect(pm.response.json().project.id).to.be.a('number');",
                   "});",
                   "",
                   "// Guarda el id del registro creado en la variable nuevoProjectId",
                   "const respuesta = pm.response.json();",
-                  "if (respuesta.id) {",
-                  "    pm.collectionVariables.set('nuevoProjectId', respuesta.id);",
-                  "    console.log('Proyecto creado con id ' + respuesta.id);",
+                  "if (respuesta.project.id) {",
+                  "    pm.collectionVariables.set('nuevoProjectId', respuesta.project.id);",
+                  "    console.log('Proyecto creado con id ' + respuesta.project.id);",
                   "}"
                 ]
               }
@@ -744,10 +747,10 @@
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('Devuelve una lista', () => {",
-                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "    pm.expect(pm.response.json().projects).to.be.an('array');",
                   "});",
                   "pm.test('Solo trae proyectos que administra', () => {",
-                  "    pm.response.json().forEach(p => pm.expect(p.administrador_id).to.eql(1));",
+                  "    pm.response.json().projects.forEach(p => pm.expect(p.administrador_id).to.eql(1));",
                   "});"
                 ]
               }
@@ -789,7 +792,7 @@
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('Devuelve una lista', () => {",
-                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "    pm.expect(pm.response.json().projects).to.be.an('array');",
                   "});"
                 ]
               }
@@ -832,7 +835,7 @@
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('Devuelve una lista', () => {",
-                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "    pm.expect(pm.response.json().projects).to.be.an('array');",
                   "});"
                 ]
               }
@@ -875,7 +878,7 @@
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('Incluye a sus participantes (relación muchos a muchos)', () => {",
-                  "    pm.expect(pm.response.json().usuarios).to.be.an('array');",
+                  "    pm.expect(pm.response.json().project.usuarios).to.be.an('array');",
                   "});"
                 ]
               }
@@ -933,7 +936,7 @@
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('La descripción quedó actualizada', () => {",
-                  "    pm.expect(pm.response.json().descripcion).to.eql('Descripción actualizada desde Postman');",
+                  "    pm.expect(pm.response.json().project.descripcion).to.eql('Descripción actualizada desde Postman');",
                   "});"
                 ]
               }
@@ -1031,7 +1034,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Confirma con un mensaje', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
                 ]
               }
             }
@@ -1072,7 +1078,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Confirma con un mensaje', () => {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
                 ]
               }
             }

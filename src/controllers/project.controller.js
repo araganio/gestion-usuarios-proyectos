@@ -5,7 +5,8 @@ const ProjectService = require('../services/project.service');
 //                        si es usuario regular, en los que participa
 const getProjects = async (req, res, next) => {
   try {
-    res.status(200).json(await ProjectService.getProjectsByUserId(req.usuario.id));
+    const projects = await ProjectService.getProjectsByUserId(req.usuario.id);
+    res.status(200).json({ message: 'Proyectos consultados con éxito', projects });
   } catch (error) {
     next(error);
   }
@@ -14,7 +15,8 @@ const getProjects = async (req, res, next) => {
 // GET /api/proyectos/todos  -> todos los proyectos del sistema
 const getAllProjects = async (req, res, next) => {
   try {
-    res.status(200).json(await ProjectService.getAllProjects());
+    const projects = await ProjectService.getAllProjects();
+    res.status(200).json({ message: 'Proyectos consultados con éxito', projects });
   } catch (error) {
     next(error);
   }
@@ -25,7 +27,7 @@ const getProject = async (req, res, next) => {
   try {
     const proyecto = await ProjectService.getProjectById(req.params.id, req.usuario.id);
     if (!proyecto) return res.status(404).json({ message: 'Proyecto no encontrado' });
-    res.status(200).json(proyecto);
+    res.status(200).json({ message: 'Proyecto consultado con éxito', project: proyecto });
   } catch (error) {
     if (error.message.includes('No tienes acceso')) {
       return res.status(403).json({ message: error.message });
@@ -37,19 +39,22 @@ const getProject = async (req, res, next) => {
 // POST /api/proyectos
 const createProject = async (req, res, next) => {
   try {
-    const { nombre, descripcion } = req.body;
+    const { nombre, descripcion, administrador_id } = req.body;
 
-    // El administrador responsable es siempre el del token
+    // Se puede elegir otro administrador responsable; si no llega, es el del token
     const proyecto = await ProjectService.createProject({
       nombre,
       descripcion,
-      administrador_id: req.usuario.id,
+      administrador_id: administrador_id || req.usuario.id,
     });
 
-    res.status(201).json(proyecto);
+    res.status(201).json({ message: 'Proyecto creado con éxito', project: proyecto });
   } catch (error) {
     if (error.message.includes('obligatorios')) {
       return res.status(400).json({ message: 'nombre y administrador_id son obligatorios' });
+    }
+    if (error.message.includes('no es un administrador')) {
+      return res.status(400).json({ message: 'El administrador elegido no existe o no es administrador' });
     }
     next(error);
   }
@@ -62,14 +67,18 @@ const updateProject = async (req, res, next) => {
       id: req.params.id,
       nombre: req.body.nombre,
       descripcion: req.body.descripcion,
+      administrador_id: req.body.administrador_id,
       admin_from_token: req.usuario.id,
     });
 
     if (!proyecto) return res.status(404).json({ message: 'Proyecto no encontrado' });
-    res.status(200).json(proyecto);
+    res.status(200).json({ message: 'Proyecto actualizado con éxito', project: proyecto });
   } catch (error) {
     if (error.message.includes('no te pertenece')) {
       return res.status(403).json({ message: error.message });
+    }
+    if (error.message.includes('no es un administrador')) {
+      return res.status(400).json({ message: 'El administrador elegido no existe o no es administrador' });
     }
     next(error);
   }
@@ -80,7 +89,7 @@ const deleteProject = async (req, res, next) => {
   try {
     const ok = await ProjectService.deleteProject(req.params.id, req.usuario.id);
     if (!ok) return res.status(404).json({ message: 'Proyecto no encontrado' });
-    res.status(204).send();
+    res.status(200).json({ message: 'Proyecto eliminado con éxito' });
   } catch (error) {
     if (error.message.includes('no te pertenece')) {
       return res.status(403).json({ message: error.message });
@@ -100,7 +109,7 @@ const assignUsers = async (req, res, next) => {
     });
 
     if (!proyecto) return res.status(404).json({ message: 'Proyecto no encontrado' });
-    res.status(201).json(proyecto);
+    res.status(201).json({ message: 'Usuarios asignados con éxito', project: proyecto });
   } catch (error) {
     if (error.message.includes('no te pertenece')) {
       return res.status(403).json({ message: error.message });
@@ -122,7 +131,7 @@ const removeUser = async (req, res, next) => {
     });
 
     if (!ok) return res.status(404).json({ message: 'El usuario no participa en ese proyecto' });
-    res.status(204).send();
+    res.status(200).json({ message: 'Usuario retirado del proyecto con éxito' });
   } catch (error) {
     if (error.message.includes('no te pertenece')) {
       return res.status(403).json({ message: error.message });

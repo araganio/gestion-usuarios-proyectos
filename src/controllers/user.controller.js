@@ -4,13 +4,14 @@
 //   403 Forbidden · 404 Not Found · 500 Server Error
 const UserService = require('../services/user.service');
 
-// GET /api/usuarios?email=algo
+// GET /api/usuarios?nombre=algo&email=algo
 // Devuelve los usuarios que pertenecen al administrador del token.
 const getUsers = async (req, res, next) => {
   try {
-    const { email } = req.query;                 // filtro opcional
+    const { nombre, email } = req.query;         // filtros opcionales
     const administrador_id = req.usuario.id;     // viene del token
-    res.status(200).json(await UserService.getAllUsersByAdministradorId(administrador_id, email));
+    const users = await UserService.getAllUsersByAdministradorId(administrador_id, email, nombre);
+    res.status(200).json({ message: 'Usuarios consultados con éxito', users });
   } catch (error) {
     next(error); // lo atrapa el manejador de errores de app.js (500)
   }
@@ -19,7 +20,8 @@ const getUsers = async (req, res, next) => {
 // GET /api/usuarios/rol/:rol_id
 const getUsersByRol = async (req, res, next) => {
   try {
-    res.status(200).json(await UserService.getAllUsersByRolId(req.params.rol_id));
+    const users = await UserService.getAllUsersByRolId(req.params.rol_id);
+    res.status(200).json({ message: 'Usuarios consultados con éxito', users });
   } catch (error) {
     next(error);
   }
@@ -30,7 +32,7 @@ const getUser = async (req, res, next) => {
   try {
     const usuario = await UserService.getUserById(req.params.id);
     if (!usuario) return res.status(404).json({ message: 'Usuario no encontrado' });
-    res.status(200).json(usuario);
+    res.status(200).json({ message: 'Usuario consultado con éxito', user: usuario });
   } catch (error) {
     next(error);
   }
@@ -46,7 +48,7 @@ const createUser = async (req, res, next) => {
       nombre, email, password, rol_id, administrador_id || req.usuario.id,
     );
 
-    res.status(201).json(usuario);
+    res.status(201).json({ message: 'Usuario creado con éxito', user: usuario });
   } catch (error) {
     // El servicio envuelve el mensaje, por eso se busca el texto dentro de él
     if (error.message.includes('ya existe')) {
@@ -72,7 +74,7 @@ const updateUser = async (req, res, next) => {
     );
 
     if (!usuario) return res.status(404).json({ message: 'Usuario no encontrado' });
-    res.status(200).json(usuario);
+    res.status(200).json({ message: 'Usuario actualizado con éxito', user: usuario });
   } catch (error) {
     // 403 Forbidden: el usuario existe pero no le pertenece a este administrador
     if (error.message.includes('no te pertenece')) {
@@ -90,7 +92,7 @@ const deleteUser = async (req, res, next) => {
   try {
     const ok = await UserService.deleteUser(req.params.id, req.usuario.id);
     if (!ok) return res.status(404).json({ message: 'Usuario no encontrado' });
-    res.status(204).send();
+    res.status(200).json({ message: 'Usuario eliminado con éxito' });
   } catch (error) {
     if (error.message.includes('no te pertenece')) {
       return res.status(403).json({ message: error.message });

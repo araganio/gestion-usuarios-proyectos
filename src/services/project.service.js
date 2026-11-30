@@ -19,6 +19,14 @@ const incluirRelaciones = [
   { model: Usuario, as: 'usuarios', attributes: ['id', 'nombre', 'email'], through: { attributes: [] } },
 ];
 
+// El administrador responsable debe existir y tener el rol Administrador
+const verificarAdministrador = async (administrador_id) => {
+  const admin = await Usuario.findByPk(administrador_id);
+  if (!admin || admin.rol_id !== ROLES.ADMIN) {
+    throw new Error('El usuario elegido no es un administrador');
+  }
+};
+
 exports.createProject = async (data) => {
   try {
     const { nombre, descripcion, administrador_id } = data;
@@ -26,6 +34,8 @@ exports.createProject = async (data) => {
     if (!nombre || !administrador_id) {
       throw new Error('nombre y administrador_id son obligatorios');
     }
+
+    await verificarAdministrador(administrador_id);
 
     const newProject = await Proyecto.create({ nombre, descripcion, administrador_id });
     return Proyecto.findByPk(newProject.id, { include: incluirRelaciones });
@@ -54,12 +64,15 @@ exports.getProjectsByUserId = async (userId) => {
     });
   }
 
-  // Usuario regular: solo los proyectos en los que participa
+  // Usuario regular: solo los proyectos en los que participa.
+  // Primero se buscan los ids y luego se traen completos, con todos sus participantes.
+  const participaciones = await UsuarioProyecto.findAll({ where: { usuario_id: userId } });
+  const ids = participaciones.map((p) => p.proyecto_id);
+  if (ids.length === 0) return [];
+
   return Proyecto.findAll({
-    include: [
-      { model: Usuario, as: 'usuarios', attributes: [], where: { id: userId } },
-      { model: Usuario, as: 'administrador', attributes: ['id', 'nombre', 'email'] },
-    ],
+    where: { id: ids },
+    include: incluirRelaciones,
     order: [['id', 'ASC']],
   });
 };
@@ -127,9 +140,9 @@ exports.removeUserFromProject = async (data) => {
   return filas > 0;
 };
 
-// data: { id, nombre, descripcion, admin_from_token }
+// data: { id, nombre, descripcion, administrador_id?, admin_from_token }
 exports.updateProject = async (data) => {
-  const { id, nombre, descripcion, admin_from_token } = data;
+  const { id, nombre, descripcion, administrador_id, admin_from_token } = data;
 
   const project = await Proyecto.findByPk(id);
   if (!project) return null;
@@ -138,9 +151,14 @@ exports.updateProject = async (data) => {
     throw new Error('No puedes modificar un proyecto que no te pertenece');
   }
 
+  if (administrador_id) {
+    await verificarAdministrador(administrador_id);
+  }
+
   await project.update({
     nombre: nombre ?? project.nombre,
     descripcion: descripcion ?? project.descripcion,
+    administrador_id: administrador_id ?? project.administrador_id,
   });
 
   return Proyecto.findByPk(id, { include: incluirRelaciones });

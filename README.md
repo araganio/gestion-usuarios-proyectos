@@ -41,12 +41,29 @@ Importar `postman/Backend-Proyecto.postman_collection.json` (Postman → Import)
 - Ejecutar primero **01 - Login ADMIN** y **02 - Login USUARIO**: guardan `adminToken` y `userToken`.
 - Las peticiones protegidas usan la pestaña **Authorization → Bearer Token**.
 - Actualizar, asignar, quitar y eliminar trabajan sobre los registros que crearon los pasos "Crear", así que los datos de prueba no cambian.
-- Cada petición trae pruebas (pestaña **Scripts → Post-response**): 28 peticiones y 58 comprobaciones. Para verlas todas: clic derecho en la colección → **Run**.
+- Cada petición trae pruebas (pestaña **Scripts → Post-response**): 28 peticiones y 61 comprobaciones. Para verlas todas: clic derecho en la colección → **Run**.
 
 También se puede correr completa desde la terminal: `npx newman run postman/Backend-Proyecto.postman_collection.json`
 
 Las rutas responden en inglés (`/api/users/create`, `/api/projects/update/:id`…)
 igual que en clase, y también en español (`/api/usuarios`, `/api/proyectos`).
+El frontend en Angular usa el prefijo `/api/v1` (`/api/v1/auth/login`, `/api/v1/users`, `/api/v1/projects`),
+que apunta a las mismas rutas.
+
+### Formato de las respuestas
+Todas las respuestas incluyen un `message`, y los datos van en una propiedad con nombre:
+
+| Petición | Respuesta |
+|----------|-----------|
+| Listar usuarios (también por rol) | `{ message, users: [...] }` |
+| Usuario por id, crear o actualizar usuario | `{ message, user }` |
+| Listar proyectos | `{ message, projects: [...] }` |
+| Proyecto por id, crear, actualizar o asignar usuarios | `{ message, project }` |
+| Eliminar usuario o proyecto, quitar participante | `200 { message }` |
+
+`GET /api/v1/users` acepta los filtros opcionales `?nombre=` y `?email=` (coincidencia parcial).
+Al crear o actualizar un proyecto se puede enviar `administrador_id` (debe ser un usuario con rol
+Administrador); si no se envía, el responsable es quien hizo la petición.
 
 ## Endpoints
 

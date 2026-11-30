@@ -79,8 +79,13 @@ exports.updateUser = async (id, nombre, email, rol_id, administrador_id, admin_f
   }
 };
 
-exports.getAllUsersByAdministradorId = async (administrador_id, email) => {
+exports.getAllUsersByAdministradorId = async (administrador_id, email, nombre) => {
   const where = { administrador_id };
+
+  // El nombre también es opcional y busca coincidencias parciales
+  if (nombre) {
+    where.nombre = { [Op.iLike]: `%${nombre}%` };
+  }
 
   // El email es un filtro opcional: si llega, busca coincidencias parciales
   if (email) {
