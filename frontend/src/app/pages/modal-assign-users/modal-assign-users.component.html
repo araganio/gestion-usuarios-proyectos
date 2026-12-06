@@ -1,0 +1,24 @@
+<div class="col-lg-12 col-md-12 col-sm-12">
+  <h2 mat-dialog-title>Asignar usuarios al proyecto</h2>
+  <div mat-dialog-content>
+    @if (isLoading) {
+      <mat-spinner diameter="40" class="mx-auto my-3"></mat-spinner>
+    } @else {
+      @for (user of availableUsers; track user.id) {
+        <div class="user-option">
+          <mat-checkbox (change)="toggleUser(user.id, $event.checked)">
+            {{ user.nombre }} <small class="user-email">{{ user.email }}</small>
+          </mat-checkbox>
+        </div>
+      } @empty {
+        <p class="mt-3">Todos los usuarios ya están asignados a este proyecto.</p>
+      }
+    }
+  </div>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Cancelar</button>
+    <button mat-button cdkFocusInitial [disabled]="selectedIds.size === 0" (click)="onSubmit()">
+      Asignar ({{ selectedIds.size }})
+    </button>
+  </mat-dialog-actions>
+</div>

@@ -1,0 +1,48 @@
+<section class="content">
+  <div class="content-block">
+    <div class="block-header">
+      <app-breadcrumb [title]="'Inicio'" [items]="[]" [active_item]="'Panel principal'"></app-breadcrumb>
+    </div>
+    <div class="row clearfix">
+      <div class="col-md-12">
+        <div class="card welcome-card">
+          <div class="body">
+            <div class="welcome">
+              <img src="assets/images/avatar.svg" class="welcome-avatar" alt="Foto de perfil">
+              <div>
+                <h2 class="welcome-title">Bienvenido, {{ userName }}</h2>
+                <p class="welcome-email">{{ userEmail }}</p>
+                <span class="role-badge" [class.role-admin]="isAdmin">
+                  <mat-icon>{{ isAdmin ? 'admin_panel_settings' : 'person' }}</mat-icon>
+                  Rol: {{ roleName }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-12">
+        <div class="card">
+          <div class="body">
+            <h3 class="shortcuts-title">¿Qué quieres hacer?</h3>
+            <div class="shortcuts">
+              @if (isAdmin) {
+                <a mat-stroked-button routerLink="/page/projects">
+                  <mat-icon>work_outline</mat-icon> Gestión de proyectos
+                </a>
+                <a mat-stroked-button routerLink="/page/users">
+                  <mat-icon>people_outline</mat-icon> Gestión de usuarios
+                </a>
+              } @else {
+                <a mat-stroked-button routerLink="/page/projects">
+                  <mat-icon>folder_shared</mat-icon> Mis proyectos
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
